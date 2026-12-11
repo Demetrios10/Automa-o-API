@@ -4,12 +4,13 @@ import pytest
 from clients.posts_client import PostsClient
 
 
-def assert_post_contract(post: dict) -> None:
-    assert isinstance(post, dict)
-    assert isinstance(post["userId"], int)
-    assert isinstance(post["id"], int)
-    assert isinstance(post["title"], str) and post["title"]
-    assert isinstance(post["body"], str) and post["body"]
+def assert_post_contract(post: object) -> None:
+    assert isinstance(post, dict), "Cada post deve ser um objeto JSON"
+    for field in ("userId", "id"):
+        assert type(post.get(field)) is int, f"{field} deve ser um inteiro"
+    for field in ("title", "body"):
+        value = post.get(field)
+        assert isinstance(value, str) and value.strip(), f"{field} deve ser texto não vazio"
 
 
 @pytest.mark.smoke
@@ -19,7 +20,8 @@ def test_listar_posts(posts_client: PostsClient):
     assert response.status == 200
     posts = response.json()
     assert isinstance(posts, list) and posts
-    assert_post_contract(posts[0])
+    for post in posts:
+        assert_post_contract(post)
 
 
 @pytest.mark.smoke
@@ -38,7 +40,10 @@ def test_filtrar_posts_por_usuario(posts_client: PostsClient):
     response = posts_client.list_posts(user_id=1)
     assert response.status == 200
     posts = response.json()
-    assert posts and all(post["userId"] == 1 for post in posts)
+    assert isinstance(posts, list) and posts
+    for post in posts:
+        assert_post_contract(post)
+        assert post["userId"] == 1
 
 
 @pytest.mark.negative
@@ -75,8 +80,9 @@ def test_substituir_post_simulado(posts_client: PostsClient):
 def test_atualizar_post_parcialmente(posts_client: PostsClient):
     response = posts_client.update_post(1, {"title": "Novo titulo de QA"})
     assert response.status == 200
-    assert response.json()["title"] == "Novo titulo de QA"
-    assert response.json()["id"] == 1
+    post = response.json()
+    assert post["title"] == "Novo titulo de QA"
+    assert post["id"] == 1
 
 
 @pytest.mark.regression

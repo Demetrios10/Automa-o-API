@@ -1,15 +1,16 @@
 """Testes unitários do roteamento HTTP, sem depender de uma API externa."""
 
-from unittest.mock import Mock
+from unittest.mock import create_autospec
 
 import pytest
+from playwright.sync_api import APIRequestContext
 
 from clients.posts_client import PostsClient
 
 
 @pytest.fixture
 def request_mock():
-    return Mock()
+    return create_autospec(APIRequestContext, instance=True, spec_set=True)
 
 
 @pytest.fixture

@@ -61,3 +61,5 @@ JSON Schema · API autenticada · Allure · testes de integração com dados iso
 
 ## Referências
 [Playwright API Testing](https://playwright.dev/python/docs/api-testing) · [JSONPlaceholder](https://jsonplaceholder.typicode.com/guide/)
+
+[Guia de manutenção e qualidade](docs/GUIA-MANUTENCAO.md) — arquitetura, comandos de verificação e checklist de revisão.
